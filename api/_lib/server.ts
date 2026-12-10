@@ -40,7 +40,9 @@ const digest = (value: string) => createHash('sha256').update(value, 'utf8').dig
 export function requireAdmin(req: ApiRequest, res: ApiResponse) {
   const expected = process.env.ADMIN_PASSWORD
   if (!expected) {
-    sendJson(res, 500, { error: 'Falta configurar ADMIN_PASSWORD' })
+    sendJson(res, 500, {
+      error: 'Falta configurar ADMIN_PASSWORD en el servidor. Si ya la agregaste en Vercel, vuelve a desplegar.',
+    })
     return false
   }
   const header = req.headers['x-admin-password']
@@ -59,22 +61,44 @@ export function requireAdmin(req: ApiRequest, res: ApiResponse) {
   return false
 }
 
+/**
+ * Supabase falta o está mal configurado. Su mensaje sí llega al organizador:
+ * los handlers solo llaman serviceRpc después de requireAdmin.
+ */
+export class SetupError extends Error {}
+
 /** Llama una función RPC con la service role key. Solo existe del lado del servidor. */
 export async function serviceRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const url = (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL)?.replace(/\/$/, '')
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error('Faltan VITE_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY')
-  const response = await fetch(`${url}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: postgrestHeaders(key),
-    body: JSON.stringify(args),
-  })
+  if (!url || !key) {
+    throw new SetupError(
+      'Falta configurar Supabase: agrega VITE_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en Vercel y vuelve a desplegar.',
+    )
+  }
+  let response: Response
+  try {
+    response = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: postgrestHeaders(key),
+      body: JSON.stringify(args),
+    })
+  } catch (error) {
+    throw new SetupError('No se pudo conectar con Supabase. Revisa VITE_SUPABASE_URL.', { cause: error })
+  }
   const text = await response.text()
+  if (response.status === 401 || response.status === 403) {
+    throw new SetupError('Supabase rechazó la llave. Revisa que SUPABASE_SERVICE_ROLE_KEY sea la service_role (o Secret key).')
+  }
+  if (response.status === 404) {
+    throw new SetupError(`Supabase no tiene la función ${fn}. ¿Ya corriste las dos migraciones?`)
+  }
   if (!response.ok) throw new Error(`${fn}: HTTP ${response.status} ${text}`)
   return (text ? JSON.parse(text) : null) as T
 }
 
 export function fail(res: ApiResponse, error: unknown) {
   console.error(error)
-  sendJson(res, 500, { error: 'Error del servidor' })
+  if (error instanceof SetupError) sendJson(res, 503, { error: error.message })
+  else sendJson(res, 500, { error: 'Error del servidor' })
 }

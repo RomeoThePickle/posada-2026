@@ -2,7 +2,7 @@ import { ArrowRight, LockKeyhole, Trophy, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { fetchLinks, forgetPassword, loadPassword, savePassword, UnauthorizedError } from '@/lib/admin'
+import { ApiError, fetchLinks, forgetPassword, loadPassword, savePassword, UnauthorizedError } from '@/lib/admin'
 
 export function AdminTopBar({ label = 'ORGANIZADOR', children }: { label?: string; children?: ReactNode }) {
   return (
@@ -22,6 +22,16 @@ export function AdminTopBar({ label = 'ORGANIZADOR', children }: { label?: strin
       </div>
     </div>
   )
+}
+
+function loginError(err: unknown) {
+  if (err instanceof UnauthorizedError) return 'Esa no es la contraseña.'
+  // 503 solo sale después de validar la contraseña: lo que falta es Supabase.
+  if (err instanceof ApiError && err.status === 503) {
+    return `La contraseña es correcta, pero no se pudo abrir el panel. ${err.message}`
+  }
+  if (err instanceof ApiError) return err.message
+  return 'No pudimos entrar. Intenta de nuevo.'
 }
 
 /**
@@ -58,7 +68,7 @@ export function AdminGate({
     } catch (err) {
       forgetPassword()
       setPassword('')
-      setError(err instanceof UnauthorizedError ? 'Esa no es la contraseña.' : 'No pudimos entrar. Intenta de nuevo.')
+      setError(loginError(err))
     } finally {
       setBusy(false)
     }

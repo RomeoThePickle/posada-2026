@@ -1,6 +1,6 @@
 # Premios «Exceso de Entusiasmo 2026» ✦
 
-Votación para la posada del **domingo 13 de diciembre de 2026**: 13 amigos que votan, 37 premios por voto y 3 preguntas abiertas (40 en total). En cada premio hay 14 opciones: los 13 más Dalila, por quien se puede votar aunque ella no vota.
+Votación para la posada del **domingo 13 de diciembre de 2026**: 13 amigos que votan, 38 premios por voto y 3 preguntas abiertas (41 en total). En cada premio hay 14 opciones: los 13 más Dalila, por quien se puede votar aunque ella no vota.
 
 - `/v/<token>`: la boleta de cada persona. Se guarda sola en cuanto eliges a alguien.
 - `/admin`: los 13 links (copiar o mandar por WhatsApp), quién ya terminó y la moderación de las respuestas abiertas.
@@ -22,10 +22,11 @@ Stack: Vite + React + TypeScript + Tailwind v4, Supabase (Postgres + RPC) y Verc
 
 ### 2. Correr las migraciones
 
-Son dos archivos en `supabase/migrations/` y van en este orden:
+Son tres archivos en `supabase/migrations/` y van en este orden:
 
 1. `20261210120000_init.sql`: tablas, los 12 participantes originales con su token aleatorio, la lista blanca de las 40 preguntas, RLS sin políticas y las funciones RPC.
 2. `20261210150000_dalila_renata.sql`: agrega a Renata (con token y link) y a Dalila (sin token: aparece como opción, pero no vota).
+3. `20261214004500_preguntas_sin_besos.sql`: cambia `crush-secreto` y `beso-secreto` por `capturas-del-grupo` y `chat-equivocado`, y agrega `pelon-antes` (41 preguntas).
 
 Antes de correrlas, revisa la hora de cierre en `supabase/migrations/20261210120000_init.sql`. Está marcada con `⚠️ CIERRE DE LA VOTACIÓN`. Por default es el **13 de diciembre a las 20:00, hora de CDMX**.
 
@@ -118,7 +119,7 @@ npm run test:db        # prueba de punta a punta contra el Supabase de .env.loca
 - Una respuesta abierta se guarda, se edita y, si se vacía, se borra la fila. Más de 500 caracteres se rechaza.
 - `/api/results` exige `x-admin-password` y su JSON no contiene `voter_id`, tokens ni fechas. Cada respuesta trae solo `{id, body, hidden}`, con un `id` UUID v4 aleatorio.
 - `/api/hide-answer` oculta y vuelve a mostrar una respuesta.
-- Las 40 preguntas de la base de datos coinciden con `src/data/questions.ts`.
+- Las 41 preguntas de la base de datos coinciden con `src/data/questions.ts`.
 
 Los screenshots están en [`docs/screenshots/`](docs/screenshots/) y usan datos de prueba locales.
 
@@ -160,7 +161,7 @@ Si la pestaña se recarga, retoma en el mismo paso y con el mismo orden de respu
 ## Estructura
 
 ```
-src/data/questions.ts          Las 40 preguntas (id estable = lo que se guarda en la DB)
+src/data/questions.ts          Las 41 preguntas (id estable = lo que se guarda en la DB)
 src/pages/BallotPage.tsx       Boleta /v/:token
 src/hooks/useBallot.ts         Guardado optimista de votos y texto con debounce de 800 ms
 src/pages/AdminPage.tsx        /admin

@@ -138,7 +138,7 @@ async function main() {
       const db = data.map((q) => `${q.position}:${q.id}:${q.type}`).join(',')
       const code = QUESTIONS.map((q) => `${q.number}:${q.id}:${q.type}`).join(',')
       expect(db === code, `Diferentes.\n      DB:     ${db}\n      código: ${code}`)
-      expect(QUESTIONS.length === 40, `Se esperaban 40 preguntas, hay ${QUESTIONS.length}`)
+      expect(QUESTIONS.length === 41, `Se esperaban 41 preguntas, hay ${QUESTIONS.length}`)
     })
     await check('los 13 que votan tienen token aleatorio URL-safe de 12+ caracteres; Dalila no tiene', async () => {
       const data = await service.select(`participants?select=name,token&id=neq.${TEST_ID}&order=id`)
@@ -283,7 +283,7 @@ async function main() {
       const response = await callApi(results, { password: adminPassword })
       expect(response.status === 200, `status ${response.status}: ${response.text}`)
       payload = response.json as ResultsPayload
-      expect(payload.questions.length === 40, `Hay ${payload.questions.length} preguntas en el resultado`)
+      expect(payload.questions.length === 41, `Hay ${payload.questions.length} preguntas en el resultado`)
       const first = payload.questions.find((q) => q.id === VOTE_Q)
       expect(first?.type === 'vote', 'Falta la primera pregunta')
       expect(first.winners.some((w) => w.votes >= 1) && first.top3.length >= 1, `Sin ganador: ${JSON.stringify(first)}`)

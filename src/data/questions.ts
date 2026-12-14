@@ -90,6 +90,7 @@ export const CATEGORIES: Category[] = [
       vote('sombrero-de-granjero', 'La más sombrero de granjero'),
       vote('mas-papalote', 'El más papalote (gasta como si fuera Luis Miguel)'),
       vote('mas-cuerneado', 'El más cuerneado'),
+      vote('pelon-antes', 'El que se va a quedar pelón antes'),
     ],
   },
   {
@@ -99,11 +100,11 @@ export const CATEGORIES: Category[] = [
     subtitle: 'Lo que se vota en la posada, se queda en la posada.',
     icon: 'mask',
     questions: [
-      vote('crush-secreto', '…tiene un crush secreto en alguien de este grupo'),
+      vote('capturas-del-grupo', '…tiene capturas guardadas de este grupo por si algún día las necesita'),
       vote('grupo-paralelo', '…tiene un grupo de WhatsApp paralelo sin la mitad de nosotros'),
       vote('cuenta-alterna', '…tiene una cuenta alterna para stalkear a sus exes'),
       vote('revisa-celular', '…le ha revisado el celular a su pareja'),
-      vote('beso-secreto', '…ya se besó con alguien del grupo y nunca lo contó'),
+      vote('chat-equivocado', '…mandó un mensaje al chat equivocado y nunca lo admitió'),
       vote('excusa-falsa', '…ha inventado una excusa falsa para no llegar a una peda del grupo'),
       vote('fuente-chismes', '…es la fuente original de todos los chismes del grupo'),
       vote('regresaria-con-ex', '…regresaría con su ex aunque todo el grupo se lo prohíba'),

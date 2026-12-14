@@ -22,12 +22,12 @@ where id in ('crush-secreto', 'beso-secreto');
 
 -- `position` es único: primero se mueven todas fuera del rango para
 -- poder renumerar sin choques.
-update public.questions set position = position + 100;
+update public.questions set position = position + 1000;
 
 insert into public.questions (id, type, position) values
-  ('pelon-antes', 'vote', 130),
-  ('capturas-del-grupo', 'vote', 131),
-  ('chat-equivocado', 'vote', 135);
+  ('pelon-antes', 'vote', 2030),
+  ('capturas-del-grupo', 'vote', 2031),
+  ('chat-equivocado', 'vote', 2035);
 
 update public.questions q
 set position = v.position
